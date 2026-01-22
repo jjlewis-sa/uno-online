@@ -17,7 +17,7 @@ To get started with UNO Online, follow these steps:
 1. **Clone the repository:**
 
    ```bash
-   git clone https://github.com/yourusername/uno-online.git
+   git clone https://github.com/jjlewis-sa/uno-online.git
    ```
 
 2. **Navigate to the project directory:**
@@ -50,7 +50,7 @@ To get started with UNO Online, follow these steps:
 
 1. **Join a Game:**
    - You can either join a public game or create a private game room.
-   
+
 2. **Game Rules:**
    - The rules follow the classic UNO game rules. Players take turns to match a card from their hand with the current card shown on top of the deck.
 
