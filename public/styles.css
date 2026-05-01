@@ -206,6 +206,32 @@ button:hover {
     margin: 20px 0;
     font-weight: bold;
     min-height: 20px;
+    font-size: 1.2em;
+    transition: all 0.3s ease;
+}
+
+.uno-notification {
+    animation: unoPulse 0.5s ease-in-out 3;
+    color: #FFEB3B !important;
+    font-size: 2em !important;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+.win-notification {
+    animation: winBounce 0.5s ease-in-out 3;
+    color: #4CAF50 !important;
+    font-size: 2em !important;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+}
+
+@keyframes unoPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes winBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
 }
 
 /* Color Picker */

@@ -417,6 +417,49 @@
         }, 100000);
     }
 
+    // Show UNO notification
+    function showUnoNotification(player) {
+        const unoText = `${player} says UNO!`;
+        gameStatus.innerText = unoText;
+        gameStatus.classList.add('uno-notification');
+        
+        // Play UNO sound if available
+        try {
+            const unoSound = new Audio('../audio/mixkit-long-pop-2358.wav');
+            unoSound.volume = 0.5;
+            unoSound.play();
+        } catch (e) {
+            console.log('Could not play UNO sound');
+        }
+        
+        // Clear after 3 seconds
+        setTimeout(() => {
+            gameStatus.innerText = '';
+            gameStatus.classList.remove('uno-notification');
+        }, 3000);
+    }
+
+    // Show game over notification
+    function showGameOverNotification(winner) {
+        gameStatus.innerHTML = `<strong>${winner} wins!</strong>`;
+        gameStatus.classList.add('win-notification');
+        
+        // Play victory sound if available
+        try {
+            const winSound = new Audio('../audio/mixkit-long-pop-2358.wav');
+            winSound.volume = 0.5;
+            winSound.play();
+        } catch (e) {
+            console.log('Could not play victory sound');
+        }
+        
+        // Clear game state after delay
+        setTimeout(() => {
+            gameStatus.innerHTML = '';
+            gameStatus.classList.remove('win-notification');
+        }, 5000);
+    }
+
     // Socket event handlers
     socket.on('gameCreated', (gameId) => {
         currentGameId = gameId;
@@ -486,20 +529,24 @@
         // Check if it's my turn
         isMyTurn = data.currentPlayer === myUsername;
     
-        if (isMyTurn) {
-            showMessage('Your turn!');
-        
-                    // Play turn notification sound
-                    const turnSound = new Audio('../audio/mixkit-long-pop-2358.wav');
-                    turnSound.volume = 0.5; // Set to 50% volume
-                    turnSound.play();
-        
-        } else {
-            showMessage(`${data.currentPlayer}'s turn`);
-                    // Play turn notification sound
-                    const turnSound = new Audio('../audio/mixkit-long-pop-2358.wav');
-                    turnSound.volume = 0.5; // Set to 50% volume
-                    turnSound.play();
+        // Only show turn message if no UNO or win notification is active
+        if (!gameStatus.classList.contains('uno-notification') && 
+            !gameStatus.classList.contains('win-notification')) {
+            if (isMyTurn) {
+                showMessage('Your turn!');
+            
+                // Play turn notification sound
+                const turnSound = new Audio('../audio/mixkit-long-pop-2358.wav');
+                turnSound.volume = 0.5; // Set to 50% volume
+                turnSound.play();
+            
+            } else {
+                showMessage(`${data.currentPlayer}'s turn`);
+                // Play turn notification sound
+                const turnSound = new Audio('../audio/mixkit-long-pop-2358.wav');
+                turnSound.volume = 0.5; // Set to 50% volume
+                turnSound.play();
+            }
         }
     });
     // Update the socket.on('selectColor') handler
@@ -519,4 +566,11 @@
         isSelectingColor = false;
     });
 
-    socket.on
+    socket.on('unoCall', (data) => {
+        // Show UNO notification when a player has one card left
+        showUnoNotification(data.player);
+    });
+
+     socket.on('gameOver', (data) => {
+         showGameOverNotification(data.winner);
+     });

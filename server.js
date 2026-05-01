@@ -107,85 +107,103 @@ io.on('connection', (socket) => {
     });
   });
   
-  // Play a card
-  socket.on('playCard', (data) => {
-    const { gameId, cardIndex } = data;
-    const game = games[gameId];
-    
-    if (!game) return;
-    
-    const playerIndex = game.players.findIndex(p => p.id === socket.id);
-    
-    if (playerIndex !== game.currentPlayer) {
-      socket.emit('error', 'Not your turn');
-      return;
-    }
-    
-    const card = game.players[playerIndex].hand[cardIndex];
-    const topCard = game.discardPile[game.discardPile.length - 1];
-    const currentColor = topCard.selectedColor || topCard.color;
-    
-    // Check if card can be played
-    if (
-      card.color === 'wild' ||
-      card.color === currentColor ||
-      card.value === topCard.value
-    ) {
-      // Additional validation for draw four
-      if (card.value === 'draw four') {
-        // Check if player has any cards of the current color
-        const hasCurrentColor = game.players[playerIndex].hand.some(c =>
-          c.color === currentColor && c !== card
-        );
-        
-        if (hasCurrentColor) {
-          socket.emit('error', 'You can only play Draw Four if you have no cards of the current color');
-          return;
-        }
-      }
-      
-      // Remove card from player's hand
-      game.players[playerIndex].hand.splice(cardIndex, 1);
-      
-      // Add card to discard pile
-      game.discardPile.push(card);
-      
-      // If it's a wild card, prompt player to select a color
-      if (card.color === 'wild') {
-        socket.emit('selectColor');
-        return; // Wait for color selection before continuing
-      }
-      
-      // Handle special cards
-      handleSpecialCard(game, card);
-      
-      // Check for win condition
-      if (game.players[playerIndex].hand.length === 0) {
-        io.to(gameId).emit('gameOver', {
-          winner: game.players[playerIndex].username
-        });
-        return;
-      }
-      
-      // Update game state for all players
-      updateGameState(gameId);
-    } else {
-      socket.emit('error', 'Invalid card');
-    }
-  });
+   // Play a card
+   socket.on('playCard', (data) => {
+     const { gameId, cardIndex } = data;
+     const game = games[gameId];
+     
+     if (!game) return;
+     
+     const playerIndex = game.players.findIndex(p => p.id === socket.id);
+     
+     if (playerIndex !== game.currentPlayer) {
+       socket.emit('error', 'Not your turn');
+       return;
+     }
+     
+     const playerHand = game.players[playerIndex].hand;
+     if (cardIndex < 0 || cardIndex >= playerHand.length) {
+       socket.emit('error', 'Invalid card index');
+       return;
+     }
+     
+     const card = playerHand[cardIndex];
+     const topCard = game.discardPile[game.discardPile.length - 1];
+     const currentColor = topCard.selectedColor || topCard.color;
+     
+     // Check if card can be played
+     if (
+       card.color === 'wild' ||
+       card.color === currentColor ||
+       card.value === topCard.value
+     ) {
+       // Additional validation for draw four
+       if (card.value === 'draw four') {
+         // Check if player has any cards of the current color
+         const hasCurrentColor = game.players[playerIndex].hand.some(c =>
+           c.color === currentColor && c !== card
+         );
+         
+         if (hasCurrentColor) {
+           socket.emit('error', 'You can only play Draw Four if you have no cards of the current color');
+           return;
+         }
+       }
+       
+       // Remove card from player's hand
+       game.players[playerIndex].hand.splice(cardIndex, 1);
+       
+       // Check for UNO call (1 card left)
+       if (game.players[playerIndex].hand.length === 1) {
+         io.to(gameId).emit('unoCall', {
+           player: game.players[playerIndex].username
+         });
+       }
+       
+       // Check for win condition (0 cards left)
+       if (game.players[playerIndex].hand.length === 0) {
+         io.to(gameId).emit('gameOver', {
+           winner: game.players[playerIndex].username
+         });
+         return;
+       }
+       
+       // Add card to discard pile
+       game.discardPile.push(card);
+       
+       // If it's a wild card, prompt player to select color
+       if (card.color === 'wild') {
+         socket.emit('selectColor');
+         return; // Wait for color selection before continuing
+       }
+       
+       // Handle special cards
+       handleSpecialCard(game, card);
+       
+       // Update game state for all players
+       updateGameState(gameId);
+     } else {
+       socket.emit('error', 'Invalid card');
+     }
+   });
   
-  // Select color
-  socket.on('selectColor', (data) => {
-    const { gameId, color } = data;
-    const game = games[gameId];
-    
-    if (!game) return;
-    
-    // Get the last played card
-    const lastCard = game.discardPile[game.discardPile.length - 1];
-    
-    // If it's a wild card, update its color
-    if (lastCard.color === 'wild') {
+   // Select color
+   socket.on('selectColor', (data) => {
+     const { gameId, color } = data;
+     const game = games[gameId];
+     
+     if (!game) return;
+     
+     if (game.discardPile.length === 0) {
+       socket.emit('error', 'No card to color');
+       return;
+     }
+     
+     // Get the last played card
+     const lastCard = game.discardPile[game.discardPile.length - 1];
+     
+     // If it's a wild card, update its color
+     if (lastCard.color === 'wild') {
       lastCard.selectedColor = color;
       
       // Handle special card effects after color selection
