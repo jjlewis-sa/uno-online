@@ -77,35 +77,86 @@ io.on('connection', (socket) => {
     }
   });
   
-  // Start the game
-  socket.on('startGame', (gameId) => {
-    if (!games[gameId]) return;
-    
-    // Deal 7 cards to each player
-    games[gameId].players.forEach(player => {
-      for (let i = 0; i < 7; i++) {
-        player.hand.push(games[gameId].deck.pop());
-      }
-    });
-    
-    // First card in discard pile
-    let firstCard = games[gameId].deck.pop();
-    // Make sure first card isn't a wild or draw four
-    while (firstCard.color === 'wild' || firstCard.value === 'draw four') {
-      games[gameId].deck.unshift(firstCard);
-      firstCard = games[gameId].deck.pop();
-    }
-    games[gameId].discardPile.push(firstCard);
-    
-    // Send game state to all players
-    games[gameId].players.forEach(player => {
-      io.to(player.id).emit('gameStarted', {
-        hand: player.hand,
-        currentCard: firstCard,
-        currentPlayer: games[gameId].players[0].username
-      });
-    });
-  });
+   // Start the game
+   socket.on('startGame', (gameId) => {
+     if (!games[gameId]) return;
+     
+     // Deal 7 cards to each player
+     games[gameId].players.forEach(player => {
+       for (let i = 0; i < 7; i++) {
+         player.hand.push(games[gameId].deck.pop());
+       }
+     });
+     
+     // First card in discard pile
+     let firstCard = games[gameId].deck.pop();
+     // Make sure first card isn't a wild or draw four
+     while (firstCard.color === 'wild' || firstCard.value === 'draw four') {
+       games[gameId].deck.unshift(firstCard);
+       firstCard = games[gameId].deck.pop();
+     }
+     games[gameId].discardPile.push(firstCard);
+     
+     // Send game state to all players
+     games[gameId].players.forEach(player => {
+       io.to(player.id).emit('gameStarted', {
+         hand: player.hand,
+         currentCard: firstCard,
+         currentPlayer: games[gameId].players[0].username
+       });
+     });
+   });
+
+   // Restart the game
+   socket.on('restartGame', (gameId) => {
+     const game = games[gameId];
+     if (!game) {
+       socket.emit('error', 'Game not found');
+       return;
+     }
+     
+     // Reset game state
+     game.deck = createDeck();
+     shuffleDeck(game.deck);
+     game.currentPlayer = 0;
+     game.direction = 1;
+     game.discardPile = [];
+     
+     // Clear all players' hands
+     game.players.forEach(player => {
+       player.hand = [];
+     });
+     
+     // Deal 7 cards to each player
+     game.players.forEach(player => {
+       for (let i = 0; i < 7; i++) {
+         player.hand.push(game.deck.pop());
+       }
+     });
+     
+     // First card in discard pile
+     let firstCard = game.deck.pop();
+     while (firstCard.color === 'wild' || firstCard.value === 'draw four') {
+       game.deck.unshift(firstCard);
+       firstCard = game.deck.pop();
+     }
+     game.discardPile.push(firstCard);
+     
+     // Send restarted game state to all players
+     game.players.forEach(player => {
+       io.to(player.id).emit('gameRestarted', {
+         hand: player.hand,
+         currentCard: firstCard,
+         currentPlayer: game.players[0].username,
+         players: game.players.map(p => ({
+           username: p.username,
+           cardCount: p.hand.length
+         }))
+       });
+     });
+     
+     console.log(`Game restarted: ${gameId}`);
+   });
   
    // Play a card
    socket.on('playCard', (data) => {
