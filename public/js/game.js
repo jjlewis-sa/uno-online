@@ -59,6 +59,8 @@
     const loginScreen = document.getElementById('login-screen');
     const lobbyScreen = document.getElementById('lobby-screen');
     const gameScreen = document.getElementById('game-screen');
+    const gameOverOverlay = document.getElementById('game-over-overlay');
+    const winnerText = document.getElementById('winner-text');
     const colorPicker = document.getElementById('color-picker');
     const usernameInput = document.getElementById('username');
     const gameIdInput = document.getElementById('game-id');
@@ -79,11 +81,13 @@
     let pendingWildCard = null;
     let isSelectingColor = false; // New flag to track color selection process
 
-    // Event Listeners
-    document.getElementById('create-game').addEventListener('click', createGame);
-    document.getElementById('join-game').addEventListener('click', joinGame);
-    document.getElementById('start-game').addEventListener('click', startGame);
-    document.getElementById('draw-card').addEventListener('click', drawCard);
+     // Event Listeners
+     document.getElementById('create-game').addEventListener('click', createGame);
+     document.getElementById('join-game').addEventListener('click', joinGame);
+     document.getElementById('start-game').addEventListener('click', startGame);
+     document.getElementById('draw-card').addEventListener('click', drawCard);
+     document.getElementById('restart-game-btn').addEventListener('click', restartGame);
+     document.getElementById('exit-game-btn').addEventListener('click', exitGame);
 
     document.addEventListener('DOMContentLoaded', () => {
       // Find the toggle audio button
@@ -327,6 +331,43 @@
         }
     }
 
+    // Restart the game
+    function restartGame() {
+        if (!currentGameId) return;
+        
+        // Hide overlay
+        gameOverOverlay.style.display = 'none';
+        
+        // Emit restart event to server
+        socket.emit('restartGame', currentGameId);
+        
+        // Show loading message
+        showMessage('Restarting game...');
+    }
+
+    // Exit the game
+    function exitGame() {
+        // Hide overlay
+        gameOverOverlay.style.display = 'none';
+        
+        // Return to lobby or home screen
+        gameScreen.style.display = 'none';
+        lobbyScreen.style.display = 'none';
+        loginScreen.style.display = 'block';
+        
+        // Reset game state
+        currentGameId = null;
+        myHand = [];
+        myUsername = null;
+        isMyTurn = false;
+        
+        // Clear hand display
+        playerHand.innerHTML = '';
+        opponentsArea.innerHTML = '';
+        discardPile.innerHTML = '';
+        gameStatus.innerHTML = '';
+    }
+
     // Select color for wild card
     function selectWildCardColor(color) {
         if (pendingWildCard === null) return;
@@ -384,13 +425,31 @@
         myHand.forEach((card, index) => {
             const cardElement = document.createElement('div');
             cardElement.className = `card ${card.color}`;
-            cardElement.innerHTML = `<span>${card.value}</span>`;
+            cardElement.innerHTML = `
+                <span class="card-value">${card.value}</span>
+                <span class="card-suit">${getCardSymbol(card)}</span>
+                <span class="card-corner-bottom">${card.value}</span>
+            `;
         
             // Add click event to play the card
             cardElement.addEventListener('click', () => playCard(index));
         
             playerHand.appendChild(cardElement);
         });
+    }
+    
+    // Get card symbol for display
+    function getCardSymbol(card) {
+        if (card.value === 'wild' || card.value === 'draw four') {
+            return '★';
+        }
+        const suitMap = {
+            'red': '●',
+            'blue': '●',
+            'green': '●',
+            'yellow': '●'
+        };
+        return suitMap[card.color] || '●';
     }
 
     // Update the discard pile display
@@ -402,7 +461,11 @@
         // Use the selected color for wild cards if available
         const displayColor = card.selectedColor || card.color;
         cardElement.className = `card ${displayColor}`;
-        cardElement.innerHTML = `<span>${card.value}</span>`;
+        cardElement.innerHTML = `
+            <span class="card-value">${card.value}</span>
+            <span class="card-suit">${getCardSymbol(card)}</span>
+            <span class="card-corner-bottom">${card.value}</span>
+        `;
     
         discardPile.appendChild(cardElement);
     }
@@ -441,10 +504,13 @@
 
     // Show game over notification
     function showGameOverNotification(winner) {
-        gameStatus.innerHTML = `<strong>${winner} wins!</strong>`;
-        gameStatus.classList.add('win-notification');
+        // Update winner text
+        winnerText.textContent = `${winner} wins!`;
         
-        // Play victory sound if available
+        // Show the overlay
+        gameOverOverlay.style.display = 'flex';
+        
+        // Play victory sound
         try {
             const winSound = new Audio('../audio/mixkit-long-pop-2358.wav');
             winSound.volume = 0.5;
@@ -452,12 +518,6 @@
         } catch (e) {
             console.log('Could not play victory sound');
         }
-        
-        // Clear game state after delay
-        setTimeout(() => {
-            gameStatus.innerHTML = '';
-            gameStatus.classList.remove('win-notification');
-        }, 5000);
     }
 
     // Socket event handlers
@@ -571,6 +631,34 @@
         showUnoNotification(data.player);
     });
 
-     socket.on('gameOver', (data) => {
-         showGameOverNotification(data.winner);
-     });
+    socket.on('gameOver', (data) => {
+        showGameOverNotification(data.winner);
+    });
+
+    socket.on('gameRestarted', (data) => {
+        // Hide the game over overlay
+        gameOverOverlay.style.display = 'none';
+        
+        // Reset local state
+        myHand = [];
+        isMyTurn = false;
+        
+        // Update with new game state
+        if (data.hand !== undefined) {
+            myHand = data.hand;
+            updatePlayerHand();
+            updateDiscardPile(data.currentCard);
+            
+            if (data.players) {
+                updateOpponents(data.players);
+            }
+            
+            isMyTurn = data.currentPlayer === myUsername;
+            
+            if (isMyTurn) {
+                showMessage('Your turn!');
+            } else {
+                showMessage(`${data.currentPlayer}'s turn`);
+            }
+        }
+    });

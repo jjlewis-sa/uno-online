@@ -17,6 +17,60 @@
     <div id="game-container">
         <h1>Multiplayer UNO Game</h1>
         
+        <!-- Landing Page Showcase -->
+        <div id="landing-showcase">
+            <div class="showcase-title">
+                <span class="highlight">UNO</span> Classic Card Game
+            </div>
+            <div class="card-showcase">
+                <div class="showcase-card red">
+                    <span class="card-value">5</span>
+                    <span class="card-suit">●</span>
+                </div>
+                <div class="showcase-card blue">
+                    <span class="card-value">8</span>
+                    <span class="card-suit">●</span>
+                </div>
+                <div class="showcase-card yellow">
+                    <span class="card-value">2</span>
+                    <span class="card-suit">●</span>
+                </div>
+                <div class="showcase-card green">
+                    <span class="card-value">9</span>
+                    <span class="card-suit">●</span>
+                </div>
+                <div class="showcase-card wild">
+                    <span class="card-value">★</span>
+                    <span class="card-suit">★</span>
+                </div>
+            </div>
+            <p class="showcase-subtitle">Play with friends online in real-time</p>
+            
+            <!-- Features Grid -->
+            <div class="features-grid">
+                <div class="feature-item">
+                    <i class="fas fa-users"></i>
+                    <h4>Multiplayer</h4>
+                    <p>Play with 2-4 players online</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-bolt"></i>
+                    <h4>Real-time</h4>
+                    <p>Instant moves and updates</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h4>Mobile Friendly</h4>
+                    <p>Play on any device</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-paint-brush"></i>
+                    <h4>Anime Style</h4>
+                    <p>Beautiful card designs</p>
+                </div>
+            </div>
+        </div>
+        
         <!-- Game Rules Section -->
         <div id="game-rules" style="display: none;">
             <h2>Game Rules</h2>
@@ -39,12 +93,14 @@
         <div id="lobby-screen" style="display: none;">
             <h2>Game Lobby</h2>
             <div>
-                Game ID: <span id="game-id-display"></span>
-                <button id="share-whatsapp" class="share-button">Share via WhatsApp</button>
+                <span>Game ID: <strong id="game-id-display"></strong></span>
+                <button id="share-whatsapp" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> Share via WhatsApp
+                </button>
             </div>
             <h3>Players:</h3>
             <ul id="player-list"></ul>
-            <button id="start-game">Start Game</button>
+            <button id="start-game" class="btn btn-primary">Start Game</button>
         </div>
         
         <!-- Game Screen -->
@@ -56,12 +112,20 @@
             <div id="discard-pile"></div>
             <div id="player-area">
                 <div id="player-hand"></div>
-                <button id="draw-card">Draw Card</button>
+                <button id="draw-card" class="btn btn-warning">Draw Card</button>
             </div>
             <div id="game-id-display-game-screen" style="display: none;">
                 Game ID: <span id="current-game-id-game-screen"></span>
             </div>
         </div>        
+        <!-- Game Over Overlay -->
+        <div id="game-over-overlay" style="display: none;">
+            <div class="game-over-content">
+                <h2 id="winner-text"></h2>
+                <button id="restart-game-btn" class="restart-button">Play Again</button>
+                <button id="exit-game-btn" class="exit-button">Exit Game</button>
+            </div>
+        </div>
         <!-- Color Picker for Wild Cards -->
         <div id="color-picker" style="display: none;">
             <h3>Choose a color:</h3>
@@ -214,17 +278,3 @@
 
 </body>
 </html>
-<script>
-  document.getElementById('init-chat').addEventListener('click', function() {
-    const gameId = document.getElementById('game-id-display').textContent || 'test-game';
-    const username = document.getElementById('username').value || 'test-user';
-    console.log('Manual chat initialization with:', gameId, username);
-    
-    if (window.chatSystem && typeof window.chatSystem.init === 'function') {
-      window.chatCleanup = window.chatSystem.init(gameId, username);
-      console.log('Chat manually initialized');
-    } else {
-      console.error('Chat system not available for manual initialization');
-    }
-  });
-</script>

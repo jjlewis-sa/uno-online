@@ -1,50 +1,67 @@
-/* Anime-themed card backgrounds */
-.card {
-    position: relative;
-    overflow: hidden;
-    border-radius: 10px;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-    transition: all 0.3s ease;
-    will-change: transform, opacity;
-    background-size: cover;
-    background-position: center;
-}
+/**
+ * Card Theme Styles - Anime Power Rangers themed card backgrounds
+ * These override the base card styles from styles.css
+ */
 
-/* Card background patterns based on color */
+/* Card background patterns with anime images */
 .card.red {
-    background: linear-gradient(135deg, #ff5555, #aa0000);
-    background-image: url('../images/power-rangers-anime-red.png'), linear-gradient(135deg, #ff5555, #aa0000);
-    background-size: cover, 100% 70%;
+    background: linear-gradient(135deg, #ff4444 0%, #cc0000 50%, #990000 100%) !important;
+    background-image: url('../images/power-rangers-anime-red.png'), linear-gradient(135deg, #ff4444 0%, #cc0000 50%, #990000 100%) !important;
+    background-size: cover, 100% 100% !important;
+    background-position: center, center !important;
+    border-color: #ff0000 !important;
 }
 
 .card.blue {
-    background: linear-gradient(135deg, #5555ff, #0000aa);
-    background-image: url('../images/power-rangers-anime-blue.png'), linear-gradient(135deg, #5555ff, #0000aa);
-    background-size: cover, 100% 70%;
+    background: linear-gradient(135deg, #4444ff 0%, #0000cc 50%, #000099 100%) !important;
+    background-image: url('../images/power-rangers-anime-blue.png'), linear-gradient(135deg, #4444ff 0%, #0000cc 50%, #000099 100%) !important;
+    background-size: cover, 100% 100% !important;
+    background-position: center, center !important;
+    border-color: #0000ff !important;
 }
 
 .card.green {
-    background: linear-gradient(135deg, #55ff55, #00aa00);
-    background-image: url('../images/power-rangers-anime-green.png'), linear-gradient(135deg, #55ff55, #00aa00);
-    background-size: cover, 100% 70%;
+    background: linear-gradient(135deg, #44ff44 0%, #00aa00 50%, #008800 100%) !important;
+    background-image: url('../images/power-rangers-anime-green.png'), linear-gradient(135deg, #44ff44 0%, #00aa00 50%, #008800 100%) !important;
+    background-size: cover, 100% 100% !important;
+    background-position: center, center !important;
+    border-color: #00aa00 !important;
 }
 
 .card.yellow {
-    background: linear-gradient(135deg, #ffff55, #aaaa00);
-    background-image: url('../images/power-rangers-anime-yellow.png'), linear-gradient(135deg, #ffff55, #aaaa00);
-    background-size: cover, 100% 70%;
+    background: linear-gradient(135deg, #ffff44 0%, #aaaa00 50%, #888800 100%) !important;
+    background-image: url('../images/power-rangers-anime-yellow.png'), linear-gradient(135deg, #ffff44 0%, #aaaa00 50%, #888800 100%) !important;
+    background-size: cover, 100% 100% !important;
+    background-position: center, center !important;
+    border-color: #aaaa00 !important;
 }
 
 .card.wild {
-    background: linear-gradient(45deg, #ff5555 0%, #55ff55 25%, #5555ff 50%, #ffff55 75%, #ff5555 100%);
-    background-size: 400% 400%;
-    animation: wildCardGradient 3s ease infinite;
+    background: linear-gradient(45deg, #ff4444 0%, #44ff44 25%, #4444ff 50%, #ffff44 75%, #ff4444 100%) !important;
+    background-size: 400% 400% !important;
+    animation: wildCardGradient 2s ease infinite, wildCardPulse 2s ease-in-out infinite !important;
+    border-color: #fff !important;
 }
 
+.card.wild .card-suit {
+    text-shadow: 0 0 10px rgba(255,255,255,0.8) !important;
+}
+
+.card.black {
+    background: linear-gradient(135deg, #444444 0%, #000000 50%, #222222 100%) !important;
+    border-color: #666 !important;
+}
+
+/* Wild card gradient animation */
 @keyframes wildCardGradient {
     0% { background-position: 0% 50%; }
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
+}
+
+@keyframes wildCardPulse {
+    0%, 100% { box-shadow: 0 5px 20px rgba(0,0,0,0.4), 0 0 15px rgba(255,255,255,0.3); }
+    50% { box-shadow: 0 5px 25px rgba(0,0,0,0.5), 0 0 30px rgba(255,255,255,0.5); }
 }
 
 /* Card content styling */
@@ -127,7 +144,7 @@
     }
 }
 
-/* Special card designs */
+/* Special card designs with icons */
 .card[data-value="skip"]::after,
 .card[data-value="reverse"]::after,
 .card[data-value="draw2"]::after,
